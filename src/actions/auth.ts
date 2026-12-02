@@ -96,6 +96,11 @@ export async function sendMfaRecoveryCode() {
     return { error: "A signed-in account with a verified email is required." };
   }
 
+  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL;
+  if (!siteUrl && process.env.NODE_ENV === "production") {
+    return { error: "Email recovery is not configured. Set NEXT_PUBLIC_SITE_URL to your deployed site URL." };
+  }
+
   if (!process.env.NEXT_PUBLIC_SUPABASE_SERVICE_ROLE_KEY) {
     return { error: "Email recovery is not configured. Contact the administrator." };
   }
@@ -113,7 +118,10 @@ export async function sendMfaRecoveryCode() {
 
   const { error } = await supabase.auth.signInWithOtp({
     email: user.email,
-    options: { shouldCreateUser: false },
+    options: {
+      shouldCreateUser: false,
+      emailRedirectTo: siteUrl ?? "http://localhost:3000",
+    },
   });
 
   if (error) {
