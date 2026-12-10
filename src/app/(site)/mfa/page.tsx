@@ -285,15 +285,15 @@ export default function MfaVerificationPage() {
                         type="text"
                         inputMode="numeric"
                         autoComplete="one-time-code"
-                        maxLength={6}
+                        maxLength={10}
                         required
-                        pattern="[0-9]{6}"
+                        pattern="[0-9]{6,10}"
                         value={recoveryCode}
                         onChange={(event) =>
-                          setRecoveryCode(event.target.value.replace(/\D/g, "").slice(0, 6))
+                          setRecoveryCode(event.target.value.replace(/\D/g, "").slice(0, 10))
                         }
                         disabled={recoveryPending}
-                        placeholder="123456"
+                        placeholder="12345678"
                         className="input text-center tracking-widest disabled:cursor-not-allowed disabled:opacity-60"
                       />
                       {recoveryState?.error && (
@@ -303,7 +303,7 @@ export default function MfaVerificationPage() {
                       )}
                       <button
                         type="submit"
-                        disabled={recoveryPending || recoveryCode.length !== 6}
+                        disabled={recoveryPending || recoveryCode.length < 6}
                         className="btn w-full disabled:cursor-not-allowed disabled:opacity-60"
                       >
                         {recoveryPending ? "Verifying…" : "Verify email and recover"}

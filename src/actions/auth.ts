@@ -101,7 +101,7 @@ export async function sendMfaRecoveryCode() {
     return { error: "Email recovery is not configured. Set NEXT_PUBLIC_SITE_URL to your deployed site URL." };
   }
 
-  if (!process.env.NEXT_PUBLIC_SUPABASE_SERVICE_ROLE_KEY) {
+  if (!process.env.SUPABASE_SERVICE_ROLE_KEY) {
     return { error: "Email recovery is not configured. Contact the administrator." };
   }
 
@@ -137,14 +137,14 @@ export async function recoverMfaWithEmailCode(
 ) {
   const code = String(formData.get("code") ?? "");
 
-  if (!/^\d{6}$/.test(code)) {
-    return { error: "Enter a valid 6-digit email code." };
+  // Supabase email OTP length is configurable (6–10 digits).
+  if (!/^\d{6,10}$/.test(code)) {
+    return { error: "Enter the code from your email." };
   }
 
-  const serviceRoleKey = process.env.NEXT_PUBLIC_SUPABASE_SERVICE_ROLE_KEY;
+  const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
   if (!serviceRoleKey) {
-    console.log(serviceRoleKey)
-    return { error: "Email asd recovery is not configured. Contact the administrator." };
+    return { error: "Email recovery is not configured. Contact the administrator." };
   }
 
   const supabase = await createClient();
